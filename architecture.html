@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>BurnWatch Architecture</title>
+<style>
+  body { margin: 0; background: #080f1c; font-family: 'DM Sans', 'Segoe UI', sans-serif; display: flex; justify-content: center; padding: 40px 20px; }
+  svg { max-width: 900px; width: 100%; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 900 700" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="rgba(99,179,237,0.6)"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="rgba(104,211,145,0.6)"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="rgba(246,173,85,0.6)"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="700" fill="#080f1c"/>
+
+  <!-- Title -->
+  <text x="450" y="38" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="500">BurnWatch — Architecture Diagram</text>
+  <text x="450" y="58" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="12">Google SRE Methodology · SLI/SLO · Error Budget · Burn Rate · Streamlit</text>
+  <line x1="60" y1="70" x2="840" y2="70" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+  <!-- USER -->
+  <rect x="370" y="85" width="160" height="50" rx="10" fill="#0d1b30" stroke="rgba(99,179,237,0.4)" stroke-width="1.5"/>
+  <text x="450" y="106" text-anchor="middle" fill="#63b3ed" font-size="11" font-weight="500">👤 SRE / USER</text>
+  <text x="450" y="122" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="10">Browser — Streamlit UI</text>
+
+  <!-- Arrow User → Sidebar -->
+  <line x1="370" y1="110" x2="250" y2="158" stroke="rgba(99,179,237,0.35)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+  <!-- SIDEBAR -->
+  <rect x="50" y="158" width="190" height="175" rx="10" fill="#0d1b30" stroke="rgba(99,179,237,0.2)" stroke-width="1"/>
+  <text x="145" y="178" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="9" font-weight="500" letter-spacing="0.08em">⚙️  SRE CONTROLS</text>
+  <line x1="68" y1="184" x2="222" y2="184" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <text x="68" y="200" fill="rgba(255,255,255,0.5)" font-size="10">• Rolling window (7–90d)</text>
+  <text x="68" y="216" fill="rgba(255,255,255,0.5)" font-size="10">• Incident frequency</text>
+  <text x="68" y="232" fill="rgba(255,255,255,0.5)" font-size="10">• 1h burn alert threshold</text>
+  <text x="68" y="248" fill="rgba(255,255,255,0.5)" font-size="10">• 6h burn alert threshold</text>
+  <text x="68" y="264" fill="rgba(255,255,255,0.5)" font-size="10">• SLO selection (7 SLOs)</text>
+  <text x="68" y="280" fill="rgba(255,255,255,0.5)" font-size="10">• Random seed</text>
+  <text x="68" y="296" fill="rgba(255,255,255,0.5)" font-size="10">• Tab navigation</text>
+  <text x="68" y="312" fill="rgba(255,255,255,0.5)" font-size="10">  (Metrics / Burn / Incidents)</text>
+
+  <!-- Arrow: Sidebar → Generator -->
+  <line x1="240" y1="245" x2="315" y2="245" stroke="rgba(99,179,237,0.45)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- METRIC GENERATOR -->
+  <rect x="315" y="158" width="225" height="175" rx="10" fill="#0d1b30" stroke="rgba(104,211,145,0.3)" stroke-width="1.5"/>
+  <text x="427" y="178" text-anchor="middle" fill="#68d391" font-size="11" font-weight="500">📈  METRIC GENERATOR</text>
+  <line x1="333" y1="184" x2="522" y2="184" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <text x="333" y="200" fill="rgba(255,255,255,0.4)" font-size="10">@st.cache_data(ttl=60)</text>
+  <text x="333" y="218" fill="rgba(255,255,255,0.5)" font-size="10">5-min resolution time series</text>
+  <text x="333" y="236" fill="rgba(255,255,255,0.45)" font-size="10">Columns generated:</text>
+  <text x="345" y="252" fill="rgba(255,255,255,0.4)" font-size="9">• availability % (baseline ~99.95%)</text>
+  <text x="345" y="266" fill="rgba(255,255,255,0.4)" font-size="9">• latency p50 / p95 / p99 (ms)</text>
+  <text x="345" y="280" fill="rgba(255,255,255,0.4)" font-size="9">• error_rate % (inverse of avail)</text>
+  <text x="345" y="294" fill="rgba(255,255,255,0.4)" font-size="9">• req_per_min (daily sinusoid)</text>
+  <text x="333" y="312" fill="rgba(246,173,85,0.7)" font-size="9">Incidents injected: 3–60min dips</text>
+
+  <!-- SLO DEFINITIONS BOX -->
+  <rect x="555" y="158" width="295" height="175" rx="10" fill="#0d1b30" stroke="rgba(246,173,85,0.3)" stroke-width="1.5"/>
+  <text x="702" y="178" text-anchor="middle" fill="#f6ad55" font-size="11" font-weight="500">📋  7 SLO DEFINITIONS</text>
+  <line x1="573" y1="184" x2="832" y2="184" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+  <text x="573" y="200" fill="rgba(255,255,255,0.35)" font-size="9">Name · Target · Window · SLI type</text>
+  <text x="573" y="214" fill="rgba(255,255,255,0.45)" font-size="9">API Availability       99.9%   30d  availability</text>
+  <text x="573" y="228" fill="rgba(255,255,255,0.45)" font-size="9">Request Latency p99    99.5%   30d  latency &lt;500ms</text>
+  <text x="573" y="242" fill="rgba(255,255,255,0.45)" font-size="9">Request Latency p95    99.9%   30d  latency &lt;200ms</text>
+  <text x="573" y="256" fill="rgba(255,255,255,0.45)" font-size="9">Error Rate             99.95%  28d  error_rate</text>
+  <text x="573" y="270" fill="rgba(255,255,255,0.45)" font-size="9">Payment Processing     99.99%  30d  availability</text>
+  <text x="573" y="284" fill="rgba(255,255,255,0.45)" font-size="9">Search Relevance       95.0%    7d  quality</text>
+  <text x="573" y="298" fill="rgba(255,255,255,0.45)" font-size="9">Data Pipeline          99.0%   14d  freshness</text>
+  <text x="573" y="316" fill="rgba(255,255,255,0.3)" font-size="9">budget_total = 100% − target%</text>
+
+  <!-- Arrow: Generator → SLO Computer -->
+  <line x1="427" y1="333" x2="427" y2="375" stroke="rgba(104,211,145,0.45)" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <!-- Arrow: SLO Defs → SLO Computer -->
+  <line x1="702" y1="333" x2="702" y2="375" stroke="rgba(246,173,85,0.4)" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
+
+  <!-- SLO STATUS COMPUTER -->
+  <rect x="200" y="375" width="500" height="55" rx="8" fill="#0a1525" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+  <text x="450" y="394" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="10" font-weight="500">🧮  SLO STATUS + BURN RATE COMPUTER</text>
+  <text x="450" y="410" text-anchor="middle" fill="rgba(255,255,255,0.28)" font-size="8">current_sli · budget_used · budget_remain · burn_rate · status (Healthy/At Risk/Breach)</text>
+  <text x="450" y="422" text-anchor="middle" fill="rgba(255,255,255,0.22)" font-size="8">Multi-window rolling: 1h (12pts) · 6h (72pts) · 1d (288pts) · 3d (864pts)</text>
+
+  <!-- Arrow: Computer → Dashboard -->
+  <line x1="450" y1="430" x2="450" y2="460" stroke="rgba(99,179,237,0.4)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- DASHBOARD: 3 TABS -->
+  <rect x="50" y="460" width="800" height="210" rx="12" fill="#090f1e" stroke="rgba(99,179,237,0.18)" stroke-width="1.5"/>
+  <text x="450" y="480" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="10" font-weight="500" letter-spacing="0.08em">📊  STREAMLIT DASHBOARD — 3-TAB LAYOUT</text>
+  <line x1="70" y1="486" x2="830" y2="486" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <!-- SLO Status cards row -->
+  <rect x="68" y="494" width="762" height="42" rx="6" fill="#0d1b30" stroke="rgba(104,211,145,0.2)" stroke-width="1"/>
+  <text x="450" y="512" text-anchor="middle" fill="#68d391" font-size="9" font-weight="500">SLO STATUS CARDS (shown above tabs — always visible)</text>
+  <text x="450" y="526" text-anchor="middle" fill="rgba(255,255,255,0.28)" font-size="8">7 cards · current SLI value · budget bar (green→amber→red) · % remaining · Healthy ✅ / At Risk ⚠️ / Breach 🔴 · Summary count header</text>
+
+  <!-- Tab 1 -->
+  <rect x="68" y="544" width="240" height="100" rx="6" fill="#0d1b30" stroke="rgba(99,179,237,0.25)" stroke-width="1"/>
+  <text x="188" y="562" text-anchor="middle" fill="#63b3ed" font-size="9" font-weight="500">TAB 1: SERVICE METRICS</text>
+  <line x1="85" y1="567" x2="291" y2="567" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+  <text x="85" y="582" fill="rgba(255,255,255,0.4)" font-size="8">• Availability % + Error rate %</text>
+  <text x="85" y="595" fill="rgba(255,255,255,0.4)" font-size="8">  (dual Y-axis, SLO threshold line)</text>
+  <text x="85" y="608" fill="rgba(255,255,255,0.4)" font-size="8">• Latency p50/p95/p99 (ms)</text>
+  <text x="85" y="621" fill="rgba(255,255,255,0.4)" font-size="8">  (area fill + SLO threshold line)</text>
+  <text x="85" y="634" fill="rgba(255,255,255,0.4)" font-size="8">• Request volume (req/min)</text>
+
+  <!-- Tab 2 -->
+  <rect x="318" y="544" width="264" height="100" rx="6" fill="#0d1b30" stroke="rgba(246,173,85,0.25)" stroke-width="1"/>
+  <text x="450" y="562" text-anchor="middle" fill="#f6ad55" font-size="9" font-weight="500">TAB 2: BURN RATE ANALYSIS</text>
+  <line x1="335" y1="567" x2="565" y2="567" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+  <text x="335" y="582" fill="rgba(255,255,255,0.4)" font-size="8">• Multi-window chart: 1h/6h/1d/3d</text>
+  <text x="335" y="595" fill="rgba(255,255,255,0.4)" font-size="8">• Fast burn threshold line (14.4×)</text>
+  <text x="335" y="608" fill="rgba(255,255,255,0.4)" font-size="8">• Slow burn threshold line (6×)</text>
+  <text x="335" y="621" fill="rgba(255,255,255,0.4)" font-size="8">• Sustainable rate line (1×)</text>
+  <text x="335" y="634" fill="rgba(255,255,255,0.4)" font-size="8">• Per-window alert banners</text>
+
+  <!-- Tab 3 -->
+  <rect x="592" y="544" width="238" height="100" rx="6" fill="#0d1b30" stroke="rgba(252,129,129,0.25)" stroke-width="1"/>
+  <text x="711" y="562" text-anchor="middle" fill="#fc8181" font-size="9" font-weight="500">TAB 3: INCIDENT TIMELINE</text>
+  <line x1="610" y1="567" x2="812" y2="567" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+  <text x="610" y="582" fill="rgba(255,255,255,0.4)" font-size="8">• Availability timeline with</text>
+  <text x="610" y="595" fill="rgba(255,255,255,0.4)" font-size="8">  incident markers (P1/P2/P3)</text>
+  <text x="610" y="608" fill="rgba(255,255,255,0.4)" font-size="8">• SLO threshold reference line</text>
+  <text x="610" y="621" fill="rgba(255,255,255,0.4)" font-size="8">• Incident log table:</text>
+  <text x="610" y="634" fill="rgba(255,255,255,0.4)" font-size="8">  Sev · Start · Duration · Min avail</text>
+
+  <!-- Footer -->
+  <text x="450" y="685" text-anchor="middle" fill="rgba(255,255,255,0.12)" font-size="10">Kalyan Rachapudi · Observability Portfolio · Google SRE · Plotly · Streamlit</text>
+</svg>
+</body>
+</html>
